@@ -1,0 +1,152 @@
+<!DOCTYPE html>
+<html lang="ar">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Michou TV 4K</title>
+
+<script src="https://cdn.jsdelivr.net/npm/hls.js@latest"></script>
+
+<style>
+body{
+margin:0;
+background:#0d0d0d;
+font-family:Arial,sans-serif;
+color:white;
+}
+
+header{
+background:linear-gradient(90deg,#d4af37,#f5d76e);
+color:black;
+text-align:center;
+padding:15px;
+font-size:28px;
+font-weight:bold;
+}
+
+#search{
+width:95%;
+margin:10px auto;
+display:block;
+padding:12px;
+border:none;
+border-radius:10px;
+font-size:16px;
+}
+
+video{
+width:100%;
+background:black;
+max-height:350px;
+}
+
+#channels{
+padding:10px;
+}
+
+.channel{
+background:#1c1c1c;
+margin:6px 0;
+padding:12px;
+border-radius:10px;
+cursor:pointer;
+transition:0.3s;
+}
+
+.channel:hover{
+background:#333;
+}
+</style>
+</head>
+<body>
+
+<header>📺 Michou TV 4K</header>
+
+<video id="video" controls autoplay></video>
+
+<input type="text" id="search" placeholder="ابحث عن قناة...">
+
+<div id="channels"></div>
+
+<script>
+
+const playlistUrl =
+'https://iptv-org.github.io/iptv/languages/ara.m3u';
+
+let allChannels=[];
+
+fetch(playlistUrl)
+.then(response => response.text())
+.then(data => {
+
+const lines=data.split('\n');
+
+for(let i=0;i<lines.length;i++){
+
+if(lines[i].startsWith('#EXTINF')){
+
+const name=lines[i].split(',').pop().trim();
+const url=lines[i+1]?.trim();
+
+if(url && url.startsWith('http')){
+allChannels.push({name,url});
+}
+}
+}
+
+renderChannels(allChannels);
+
+});
+
+function renderChannels(channels){
+
+const container=document.getElementById('channels');
+container.innerHTML='';
+
+channels.forEach(ch=>{
+
+const div=document.createElement('div');
+div.className='channel';
+div.innerText=ch.name;
+
+div.onclick=()=>playChannel(ch.url);
+
+container.appendChild(div);
+
+});
+}
+
+function playChannel(url){
+
+const video=document.getElementById('video');
+
+if(Hls.isSupported()){
+
+const hls=new Hls();
+
+hls.loadSource(url);
+hls.attachMedia(video);
+
+}else{
+
+video.src=url;
+
+}
+}
+
+document.getElementById('search').addEventListener('input',function(){
+
+const value=this.value.toLowerCase();
+
+const filtered=allChannels.filter(
+c=>c.name.toLowerCase().includes(value)
+);
+
+renderChannels(filtered);
+
+});
+
+</script>
+
+</body>
+</html>
